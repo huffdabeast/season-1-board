@@ -57,6 +57,14 @@ The web app makes a random sync code on first load and PUTs right away, so a new
 It starts view-only. Editing starts only after Ricky pastes his existing sync code and taps
 "Enable editing". That tap sends one PUT to check the code, which is the same claim flow the web app uses.
 
+**No blind overwrites** (`mobile/src/sync.ts`): the app never PUTs a board it hasn't reconciled with
+the server. "Enable editing" loads the live board first. If that load fails, nothing is sent and the
+code is not saved. Otherwise the server copy is kept, and only device-only data is merged in with the
+web app's `mergeState`. A cached viewer copy never overrides newer edits made elsewhere. The button is
+disabled until the first load finishes and while a check is running. An owner device that was offline
+at launch also loads and merges before its first save. Remaining limit: the Worker has no version check,
+so two devices saving in the same second can still race (same as the web app).
+
 ## Screens
 
 Bottom tab bar (3 tabs) with safe-area handling and haptics on toggles:

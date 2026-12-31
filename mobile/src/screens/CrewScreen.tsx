@@ -54,7 +54,7 @@ function confirm(title: string, message: string, onYes: () => void) {
 }
 
 export function CrewScreen({ board }: { board: Board }) {
-  const { state, isOwner, writeKey, update, claim, forget, today } = board;
+  const { state, isOwner, writeKey, update, claim, forget, today, ready, claiming } = board;
   // Controlled straight from board state: owner edits apply synchronously, viewers get polled updates.
   const fund = state.fundHolder;
   const friends = state.friends;
@@ -103,6 +103,7 @@ export function CrewScreen({ board }: { board: Board }) {
   };
 
   const doClaim = async () => {
+    if (!ready || busy || claiming) return;
     setBusy(true);
     const r = await claim(codeIn);
     setBusy(false);
@@ -161,7 +162,11 @@ export function CrewScreen({ board }: { board: Board }) {
               </Note>
               <Field label="Paste sync code" value={codeIn} onChange={setCodeIn} editable={!busy} placeholder="Code from your other device" maxLength={80} mono />
               <View style={{ flexDirection: "row", marginTop: 10 }}>
-                <Btn label={busy ? "Checking…" : "Enable editing on this device"} disabled={busy} onPress={doClaim} />
+                <Btn
+                  label={!ready ? "Loading board…" : busy || claiming ? "Checking…" : "Enable editing on this device"}
+                  disabled={!ready || busy || claiming}
+                  onPress={doClaim}
+                />
               </View>
               {claimMsg ? <Note style={{ marginTop: 8 }} >{claimMsg}</Note> : null}
             </View>
