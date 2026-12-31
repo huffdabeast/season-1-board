@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Season 1",
+    "slug": "season-1-board",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#16130f",
+    "ios": {
+      "bundleIdentifier": "com.huffdabeast.season1",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.huffdabeast.season1",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#16130f"
+      }
+    },
+    "web": {
+      "name": "Season 1",
+      "shortName": "Season 1",
+      "description": "Season 1 health habits board",
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "themeColor": "#16130f",
+      "backgroundColor": "#16130f",
+      "display": "standalone",
+      "orientation": "portrait"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#16130f"
+        }
+      ]
+    ],
+    "extra": {
+      "bundleIdentifierNote": "PROVISIONAL: com.huffdabeast.season1 is a placeholder. Confirm before the first EAS build / App Store Connect registration."
+    }
+  }
+}
