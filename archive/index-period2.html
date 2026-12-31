@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Season 1</title>
+  <!-- deploy: season1-period2-v1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #16130f;
+      --paper: #1e1a14;
+      --ink: #f3ead8;
+      --mute: #b6a890;
+      --line: #3d362c;
+      --go: #c5d15c;
+      --go-dim: #8a9438;
+      --heat: #e0843f;
+      --bad: #c45c4a;
+      --fill: #2c271f;
+      --focus: #c5d15c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+    ::selection { background: #c5d15c55; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    button, input { font: inherit; color: inherit; }
+    .wrap {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.15rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--mute);
+      font-size: 0.95rem;
+    }
+    .holder {
+      display: block;
+      margin: 0.15rem 0 0;
+      padding: 0.35rem 0;
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      color: var(--mute);
+      text-align: left;
+      cursor: pointer;
+    }
+    .holder[disabled] { cursor: default; }
+    .holder b { color: var(--ink); font-weight: 600; }
+    .mode {
+      margin: 0.85rem 0 0;
+      color: var(--mute);
+      font-size: 0.9rem;
+      border-left: 2px solid var(--go);
+      padding: 0.15rem 0 0.15rem 0.75rem;
+    }
+    .bank {
+      margin: 1.75rem 0 0;
+    }
+    .bank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .bank-score {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: clamp(2.4rem, 9vw, 3.4rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .bank-score span { color: var(--mute); font-size: 0.42em; letter-spacing: -0.02em; }
+    .bank-meta { color: var(--mute); text-align: right; font-size: 0.9rem; }
+    .track {
+      position: relative;
+      height: 10px;
+      background: var(--fill);
+      margin-top: 0.85rem;
+      overflow: hidden;
+    }
+    .track .bar {
+      height: 100%;
+      width: 0%;
+      background: var(--go);
+      transition: width 0.4s cubic-bezier(.2,.8,.2,1);
+    }
+    .track .notch {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--ink);
+      opacity: 0.85;
+    }
+    .status {
+      margin-top: 0.55rem;
+      color: var(--mute);
+      font-size: 0.9rem;
+    }
+    .status.ok { color: var(--go); }
+    .status.hot { color: var(--heat); }
+    .today-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 2.25rem 0 0.35rem;
+      gap: 1rem;
+    }
+    .today-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .today-pts {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--mute);
+    }
+    .nav-days {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .nav-days button {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 0.35rem 0.7rem;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .nav-days button:disabled { color: var(--mute); cursor: not-allowed; }
+    .habits { border-top: 1px solid var(--line); }
+    .habit {
+      display: grid;
+      grid-template-columns: 1.6rem 1fr auto;
+      gap: 0.85rem;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 0.85rem 0.15rem;
+      min-height: 52px;
+      cursor: pointer;
+      color: var(--mute);
+    }
+    .habit.static { cursor: default; }
+    .habit.on { color: var(--ink); }
+    .habit .box {
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 1.5px solid var(--mute);
+      display: grid;
+      place-items: center;
+    }
+    .habit.on .box {
+      background: var(--go);
+      border-color: var(--go);
+    }
+    .habit .box svg { display: none; }
+    .habit.on .box svg { display: block; }
+    .habit .name { font-weight: 500; }
+    .habit .hint {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--mute);
+      margin-top: 0.1rem;
+    }
+    .habit .wt {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+    .habit .wt.heat { color: var(--heat); }
+
+    .bonuses {
+      margin-top: 1.35rem;
+      border-top: 1px solid var(--line);
+      padding-top: 0.35rem;
+    }
+    .bonuses-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 0.55rem 0 0.25rem;
+      gap: 0.75rem;
+    }
+    .bonuses-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .bonuses-head .tag {
+      color: var(--heat);
+      font-size: 0.8rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .bonus {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      width: 100%;
+      border-bottom: 1px solid var(--line);
+      padding: 0.75rem 0.15rem;
+      min-height: 52px;
+      color: var(--mute);
+    }
+    .bonus.on { color: var(--ink); }
+    .bonus.banked { color: var(--ink); }
+    .bonus .name { font-weight: 500; }
+    .bonus .hint {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--mute);
+      margin-top: 0.1rem;
+    }
+    .bonus .pts {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--heat);
+      white-space: nowrap;
+    }
+    .bonus.banked .pts { color: var(--go); }
+    .bonus-toggle {
+      display: grid;
+      grid-template-columns: 1.6rem 1fr auto;
+      gap: 0.85rem;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 0.85rem 0.15rem;
+      min-height: 52px;
+      cursor: pointer;
+      color: var(--mute);
+    }
+    .bonus-toggle.static { cursor: default; }
+    .bonus-toggle.on { color: var(--ink); }
+    .bonus-toggle .box {
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 1.5px solid var(--mute);
+      display: grid;
+      place-items: center;
+    }
+    .bonus-toggle.on .box {
+      background: var(--heat);
+      border-color: var(--heat);
+    }
+    .bonus-toggle .box svg { display: none; }
+    .bonus-toggle.on .box svg { display: block; }
+    .bonus-toggle .name { font-weight: 500; }
+    .bonus-toggle .hint {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--mute);
+      margin-top: 0.1rem;
+    }
+    .bonus-toggle .pts {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--heat);
+    }
+    .bonus-toggle.on .pts { color: var(--go); }
+    .bonus-counter {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .bonus-counter button {
+      width: 2.4rem;
+      min-height: 44px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 0;
+    }
+    .bonus-counter button:disabled {
+      color: var(--mute);
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .bonus-counter .count {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      min-width: 2.6rem;
+      text-align: center;
+      color: var(--ink);
+    }
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.1rem;
+    }
+    .tools button {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 0.65rem 0.9rem;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .tools button[aria-pressed="true"] {
+      border-color: var(--go);
+      color: var(--go);
+    }
+    .tools button.skip[aria-pressed="true"] {
+      border-color: var(--heat);
+      color: var(--heat);
+    }
+    .tokens { color: var(--mute); margin-top: 0.7rem; font-size: 0.9rem; }
+    .tokens b { color: var(--ink); font-weight: 600; }
+    .panel {
+      display: none;
+      margin-top: 1.1rem;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 1rem 1rem 1.15rem;
+    }
+    .panel.open { display: block; }
+    .panel h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .panel p.note {
+      margin: 0 0 0.85rem;
+      color: var(--mute);
+      font-size: 0.9rem;
+    }
+    .panel label {
+      display: block;
+      color: var(--mute);
+      font-size: 0.85rem;
+      margin-top: 0.85rem;
+    }
+    .panel input {
+      width: 100%;
+      background: var(--fill);
+      border: 1px solid var(--line);
+      padding: 0.65rem 0.75rem;
+      min-height: 44px;
+      margin-top: 0.25rem;
+    }
+    .friend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+    .ping-msg {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      background: var(--fill);
+      border: 1px solid var(--line);
+      padding: 0.85rem 0.9rem;
+      margin: 0 0 0.75rem;
+    }
+    .mail-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .mail-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--fill);
+    }
+    .cal {
+      margin-top: 2.4rem;
+    }
+    .cal h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.75rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+    .cell {
+      aspect-ratio: 1;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--mute);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.85rem;
+      padding: 0;
+      cursor: pointer;
+    }
+    .cell.today { border-color: var(--ink); color: var(--ink); }
+    .cell.hit { background: #2a3118; color: var(--go); border-color: var(--go-dim); }
+    .cell.mid { background: #322616; color: var(--heat); border-color: #8a5a2c; }
+    .cell.miss { background: #2a1614; color: var(--bad); border-color: #7a3a32; }
+    .cell.skip { background: #2a2418; color: var(--mute); }
+    .cell.future { color: var(--mute); background: transparent; cursor: default; }
+    .cell.warmup {
+      background: #242018;
+      color: var(--mute);
+      border-color: #5a5040;
+      border-style: dashed;
+    }
+    footer {
+      margin-top: 2.5rem;
+      color: var(--mute);
+      font-size: 0.85rem;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .chart {
+      margin-top: 1.35rem;
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0;
+      width: 100%;
+      min-height: 44px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .chart-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+    .chart-toggle {
+      color: var(--mute);
+      font-size: 0.75rem;
+      line-height: 1;
+      width: 1rem;
+      flex: 0 0 auto;
+    }
+    .chart.collapsed .chart-toggle { transform: rotate(-90deg); }
+    .chart-body { margin-top: 0.65rem; }
+    .chart.collapsed .chart-body { display: none; }
+    .chart h2 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .chart-meta {
+      margin: 0;
+      color: var(--mute);
+      font-size: 0.85rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .chart-wrap {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 0.65rem 0.35rem 0.25rem 0.25rem;
+      overflow: hidden;
+    }
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-top: 0.55rem;
+      color: var(--mute);
+      font-size: 0.8rem;
+    }
+    .chart-legend .lg::before {
+      content: "";
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-right: 0.35rem;
+      vertical-align: 0.05rem;
+    }
+    .chart-legend .hit::before { background: var(--go); }
+    .chart-legend .mid::before { background: var(--heat); }
+    .chart-legend .miss::before { background: var(--bad); }
+    .chart-legend .none::before { background: var(--fill); border: 1px solid var(--line); }
+    .chart-legend .total::before { background: transparent; border-top: 2px solid var(--ink); width: 0.7rem; vertical-align: 0.2rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .track .bar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Season 1</h1>
+      <p id="range">Oct 12 – Nov 8 · scored · $333 on the line</p>
+      <button type="button" class="holder" id="holderBtn">Held by — tap to set</button>
+      <p class="mode" id="mode" hidden></p>
+    </header>
+
+    <section class="chart" id="chartSection" aria-label="Daily score tracker">
+      <button type="button" class="chart-head" id="chartToggle" aria-expanded="true" aria-controls="chartBody">
+        <span class="chart-head-left">
+          <span class="chart-toggle" aria-hidden="true">▼</span>
+          <h2>Daily scores</h2>
+        </span>
+        <p class="chart-meta" id="chartMeta"></p>
+      </button>
+      <div class="chart-body" id="chartBody">
+        <div class="chart-wrap">
+          <svg id="chartSvg" viewBox="0 0 580 168" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bar chart of daily points with period total toward monthly goal"></svg>
+        </div>
+        <div class="chart-legend">
+          <span class="lg hit">80+</span>
+          <span class="lg mid">50–79</span>
+          <span class="lg miss">&lt;50</span>
+          <span class="lg none">empty</span>
+          <span class="lg total">total</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bank" aria-label="Period score">
+      <div class="bank-top">
+        <div class="bank-score" id="score">0 <span>/ 2240</span></div>
+        <div class="bank-meta" id="meta"></div>
+      </div>
+      <div class="track" aria-hidden="true">
+        <div class="bar" id="bar"></div>
+        <div class="notch" id="notch"></div>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+
+    <div class="today-head">
+      <h2 id="todayLabel">Today</h2>
+      <div class="today-pts" id="todayPts">0 / 100</div>
+    </div>
+    <div class="nav-days">
+      <button type="button" id="prev">Previous</button>
+      <button type="button" id="next">Next</button>
+    </div>
+    <div class="habits" id="habits"></div>
+    <div class="bonuses" id="bonuses" aria-label="Bonus habits">
+      <div class="bonuses-head">
+        <h3>Bonuses</h3>
+        <span class="tag">extra · not core</span>
+      </div>
+      <div id="bonusList"></div>
+    </div>
+    <div class="tools">
+      <button type="button" id="rest" aria-pressed="false">Rest day (2/week, still pays)</button>
+      <button type="button" id="holiday" aria-pressed="false">Holiday / vacation</button>
+      <button type="button" id="skip" class="skip" aria-pressed="false">Skip token · 80 pts</button>
+      <button type="button" id="settingsBtn" aria-expanded="false">Settings</button>
+      <button type="button" id="pingBtn" aria-expanded="false">Ping crew</button>
+    </div>
+    <p class="tokens" id="tokens"></p>
+
+    <section class="panel" id="settings" aria-label="Board settings">
+      <h3>Board settings</h3>
+      <div id="claimBox">
+        <p class="note">This device can edit once it has your sync code. First device to tap after a reset becomes owner and shows the code.</p>
+        <label for="syncIn">Paste sync code</label>
+        <input id="syncIn" maxlength="80" placeholder="Paste code from your other device" autocomplete="off" spellcheck="false">
+        <div class="tools" style="margin-top:0.6rem">
+          <button type="button" id="claimBtn">Enable editing on this device</button>
+        </div>
+        <p class="note" id="claimStatus" role="status"></p>
+      </div>
+      <div id="ownerSync" hidden>
+        <p class="note">To edit on another phone or computer, copy this sync code and paste it there under Settings.</p>
+        <label for="syncOut">Sync code</label>
+        <input id="syncOut" readonly maxlength="80" autocomplete="off" spellcheck="false">
+        <div class="tools" style="margin-top:0.6rem">
+          <button type="button" id="copySync">Copy sync code</button>
+        </div>
+        <p class="note" id="syncCopyStatus" role="status"></p>
+      </div>
+      <p class="note">Fund holder and up to three friends who can watch the live board. Leave blank until you have names.</p>
+      <label for="fundHolder">Fund holder</label>
+      <input id="fundHolder" maxlength="80" placeholder="Who holds the $333" autocomplete="off">
+      <p class="note" style="margin-top:0.9rem;margin-bottom:0">Support friends — name plus Slack handle or email. They get a view-only link.</p>
+      <div class="friend">
+        <label>Friend 1 name
+          <input id="friend1name" maxlength="80" placeholder="Friend name" autocomplete="off">
+        </label>
+        <label>Friend 1 contact
+          <input id="friend1contact" maxlength="120" placeholder="@slack or email" autocomplete="off">
+        </label>
+      </div>
+      <div class="friend">
+        <label>Friend 2 name
+          <input id="friend2name" maxlength="80" placeholder="Friend name" autocomplete="off">
+        </label>
+        <label>Friend 2 contact
+          <input id="friend2contact" maxlength="120" placeholder="@slack or email" autocomplete="off">
+        </label>
+      </div>
+      <div class="friend">
+        <label>Friend 3 name
+          <input id="friend3name" maxlength="80" placeholder="Friend name" autocomplete="off">
+        </label>
+        <label>Friend 3 contact
+          <input id="friend3contact" maxlength="120" placeholder="@slack or email" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" id="ping" aria-label="Ping crew">
+      <h3>Ping crew</h3>
+      <p class="note">Copy this. It does not send Slack or email for you.</p>
+      <pre class="ping-msg" id="pingMsg"></pre>
+      <div class="tools">
+        <button type="button" id="copyPing">Copy message</button>
+      </div>
+      <p class="note" id="copyStatus" role="status"></p>
+      <div class="mail-list" id="mailList"></div>
+    </section>
+
+
+    <section class="cal">
+      <h2>Period 2</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+    <footer>Saved on this device and synced to the live board. 20 min outside covers sun. Fruit is not sweets. Sleep is last night: 7h+ and no screens except Kindle. Kitchen closes at 7pm PT. Work under 8.5 hours weekdays only. Weekends redistribute those pts. Rest days (max 2/week) only credit exercise when that week has at least rests+1 workout days. Modest lunch replaces veggies. Bonuses are extras (stretch +5/day; parents +15 at 2 calls/week; sister +10 at 1/week; wife +25 at 1 meaningful thing/month) and do not replace core misses. Period 2 scoring from Oct 12.</footer>
+  </div>
+  <script>
+        const START = "2026-10-12";
+    const DAYS = 28;
+    const WARMUP_DAYS = 0; // Period 2: Oct 12 – Nov 8, 2026, every day scored
+    const BANK = 2240;
+    const MAX = 2800;
+    const BASE_WD = {
+      exercise: 22, sleep: 12, alcohol: 12, protein: 12,
+      work: 8, curfew: 8, snacks: 6, sweets: 8, veggies: 6, outdoor: 6
+    };
+    // Weekends: no work — 8 pts redistributed (exercise+2, sleep+1, protein+1, snacks+1, modest lunch+1, outdoor+2)
+    const BASE_WE = {
+      exercise: 24, sleep: 13, alcohol: 12, protein: 13,
+      curfew: 8, snacks: 7, sweets: 8, veggies: 7, outdoor: 8
+    };
+    const HABIT_META = [
+      { id: "exercise", name: "Exercise", hint: "30 min" },
+      { id: "sleep", name: "Sleep", hint: "7h+ and no screens (Kindle ok)" },
+      { id: "alcohol", name: "No alcohol", hint: "binary" },
+      { id: "protein", name: "Protein", hint: "3 units: eggs, shake, bar" },
+      { id: "work", name: "Work < 8.5h", hint: "lunch counts · weekdays" },
+      { id: "curfew", name: "No food after 7pm", hint: "water ok, calories count" },
+      { id: "snacks", name: "< 3 snacks", hint: "meals don't count" },
+      { id: "sweets", name: "No sweets", hint: "fruit is fine" },
+      { id: "veggies", name: "Modest lunch", hint: "real meal, not oversized" },
+      { id: "outdoor", name: "Outdoor / sun", hint: "20 min outside" },
+    ];
+    const HABITS_WD = HABIT_META;
+    const HABITS_WE = HABIT_META.filter(h => h.id !== "work");
+    const KEY = "season1-p2";
+    const WRITE_LS = "season1-write-key";
+    const CHART_COLLAPSE = "season1-chart-collapsed";
+    const WATCH = new URLSearchParams(location.search).get("watch") === "1";
+
+    const tz = "America/Los_Angeles";
+    const fmt = (iso, opts) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { timeZone: tz, ...opts });
+
+    function todayISO() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: tz });
+    }
+    function addDays(iso, n) {
+      const d = new Date(iso + "T12:00:00");
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    function inPeriod(iso) {
+      return iso >= START && iso <= addDays(START, DAYS - 1);
+    }
+    function isWeekend(iso) {
+      const wd = fmt(iso, { weekday: "short" });
+      return wd === "Sat" || wd === "Sun";
+    }
+    function isWarmup(iso) {
+      return iso >= START && iso < addDays(START, WARMUP_DAYS);
+    }
+    function scoringStart() { return addDays(START, WARMUP_DAYS); }
+    function isOffSchedule(iso, day) {
+      const d = day || (state && state.days && state.days[iso]) || {};
+      return isWeekend(iso) || !!d.holiday;
+    }
+    function baseFor(iso, day) { return isOffSchedule(iso, day) ? BASE_WE : BASE_WD; }
+    function habitsFor(iso, day) { return isOffSchedule(iso, day) ? HABITS_WE : HABITS_WD; }
+    function adaptWeights(prev, iso, day) {
+      const base = baseFor(iso, day);
+      const next = {};
+      Object.keys(base).forEach(id => {
+        next[id] = (prev && prev[id] != null) ? prev[id] : base[id];
+      });
+      let sum = Object.keys(next).reduce((s, id) => s + next[id], 0);
+      if (sum !== 100) {
+        const diff = 100 - sum;
+        const ids = Object.keys(next);
+        const pivot = ids.includes("exercise") ? "exercise" : ids[0];
+        next[pivot] = Math.max(3, Math.min(40, next[pivot] + diff));
+      }
+      return next;
+    }
+    function blankFriends() {
+      return [
+        { name: "", contact: "" },
+        { name: "", contact: "" },
+        { name: "", contact: "" }
+      ];
+    }
+    function normalizeFriends(arr) {
+      const out = blankFriends();
+      (arr || []).slice(0, 3).forEach((f, i) => {
+        out[i] = { name: (f && f.name) || "", contact: (f && f.contact) || "" };
+      });
+      return out;
+    }
+    function normalizeState(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      return {
+        days: src.days && typeof src.days === "object" ? src.days : {},
+        fundHolder: typeof src.fundHolder === "string" ? src.fundHolder : "",
+        friends: normalizeFriends(src.friends)
+      };
+    }
+    function load() {
+      try { return normalizeState(JSON.parse(localStorage.getItem(KEY)) || {}); }
+      catch { return normalizeState({}); }
+    }
+    function save(next) { localStorage.setItem(KEY, JSON.stringify(next)); }
+
+    function emptyDay(iso) {
+      const hits = {};
+      HABIT_META.forEach(h => hits[h.id] = false);
+      return {
+        hits, rest: false, skip: false, holiday: false,
+        bonus: { stretch: false, parents: 0, sister: 0, wife: 0 }
+      };
+    }
+    function dayBonus(day) {
+      const b = (day && day.bonus) || {};
+      return {
+        stretch: !!b.stretch,
+        parents: Math.max(0, Math.min(30, Number(b.parents) || 0)),
+        sister: Math.max(0, Math.min(30, Number(b.sister) || 0)),
+        wife: Math.max(0, Math.min(30, Number(b.wife) || 0))
+      };
+    }
+    function ensureDay(iso) {
+      if (!state.days[iso]) state.days[iso] = emptyDay(iso);
+      const d = state.days[iso];
+      if (!d.hits || typeof d.hits !== "object") {
+        d.hits = {};
+        HABIT_META.forEach(h => { if (d.hits[h.id] == null) d.hits[h.id] = false; });
+      }
+      if (!d.bonus || typeof d.bonus !== "object") {
+        d.bonus = { stretch: false, parents: 0, sister: 0, wife: 0 };
+      } else {
+        d.bonus = dayBonus(d);
+      }
+      return d;
+    }
+    function monthIsos(iso) {
+      const m = iso.slice(0, 7);
+      const out = [];
+      for (let i = 0; i < DAYS; i++) {
+        const d = addDays(START, i);
+        if (d.slice(0, 7) === m) out.push(d);
+      }
+      return out;
+    }
+    function bonusPeriodIsos(iso, period) {
+      return period === "week" ? weekIsos(iso) : monthIsos(iso);
+    }
+    function bonusCountInPeriod(iso, key, period) {
+      let n = 0;
+      bonusPeriodIsos(iso, period).forEach(d => {
+        const day = state.days[d];
+        if (day) n += dayBonus(day)[key];
+      });
+      return n;
+    }
+    /** First day in the week/month where running counter crosses min — unlock banks once on that day. */
+    function bonusUnlockIso(iso, key, min, period) {
+      const isos = bonusPeriodIsos(iso, period);
+      let run = 0;
+      for (const d of isos) {
+        const day = state.days[d];
+        const add = day ? dayBonus(day)[key] : 0;
+        const prev = run;
+        run += add;
+        if (prev < min && run >= min) return d;
+      }
+      return null;
+    }
+    function bonusPointsOnDay(iso, day) {
+      const d = day || (state.days[iso] || emptyDay(iso));
+      const b = dayBonus(d);
+      let pts = 0;
+      const parts = [];
+      if (b.stretch && !d.skip) {
+        pts += 5;
+        parts.push({ id: "stretch", label: "stretch", pts: 5 });
+      }
+      if (bonusUnlockIso(iso, "parents", 2, "week") === iso) {
+        pts += 15;
+        parts.push({ id: "parents", label: "parents", pts: 15 });
+      }
+      if (bonusUnlockIso(iso, "sister", 1, "week") === iso) {
+        pts += 10;
+        parts.push({ id: "sister", label: "sister", pts: 10 });
+      }
+      if (bonusUnlockIso(iso, "wife", 1, "month") === iso) {
+        pts += 25;
+        parts.push({ id: "wife", label: "wife", pts: 25 });
+      }
+      return { pts, parts };
+    }
+    function periodBonusTotal(through) {
+      let n = 0;
+      for (let i = 0; i < DAYS; i++) {
+        const iso = addDays(START, i);
+        if (through && iso > through) break;
+        if (!state.days[iso] || isWarmup(iso)) continue;
+        n += bonusPointsOnDay(iso, state.days[iso]).pts;
+      }
+      return n;
+    }
+
+    function inflate(w, day, iso) {
+      if (day.skip) return adaptWeights(w, iso, day);
+      const base = baseFor(iso, day);
+      const habits = habitsFor(iso, day);
+      const next = adaptWeights(w, iso, day);
+      const hits = [];
+      const misses = [];
+      habits.forEach(h => {
+        const hit = h.id === "exercise" ? exerciseHit(day, iso) : !!day.hits[h.id];
+        (hit ? hits : misses).push(h.id);
+      });
+      misses.forEach(id => { next[id] = Math.min(40, next[id] + 3); });
+      hits.forEach(id => {
+        if (next[id] > base[id]) next[id] -= 1;
+      });
+      if (hits.length && misses.length) {
+        const extra = misses.reduce((s, id) => s + (next[id] - (w[id] != null ? w[id] : base[id])), 0);
+        let left = Math.max(0, extra);
+        hits.forEach((id, i) => {
+          const take = i === hits.length - 1 ? left : Math.min(next[id] - 3, Math.round(extra / hits.length));
+          const n = Math.max(3, next[id] - take);
+          left -= (next[id] - n);
+          next[id] = n;
+        });
+      }
+      let sum = habits.reduce((s, h) => s + next[h.id], 0);
+      if (sum !== 100) {
+        const diff = 100 - sum;
+        const target = diff > 0 ? misses[0] || hits[0] : hits[0] || misses[0];
+        if (target) next[target] = Math.max(3, Math.min(40, next[target] + diff));
+      }
+      return next;
+    }
+
+    function dayScore(weights, day, iso) {
+      if (day.skip) return 80;
+      const dayIso = iso || view;
+      const habits = habitsFor(dayIso, day);
+      let s = 0;
+      habits.forEach(h => {
+        const hit = h.id === "exercise" ? exerciseHit(day, dayIso) : !!day.hits[h.id];
+        if (hit) s += (weights[h.id] || 0);
+      });
+      return s;
+    }
+
+    function replay(state, through) {
+      let w = null;
+      let total = 0;
+      let skipsUsed = 0;
+      const byDay = {};
+      for (let i = 0; i < DAYS; i++) {
+        const iso = addDays(START, i);
+        const day = state.days[iso] || emptyDay(iso);
+        w = adaptWeights(w, iso, day);
+        const weights = { ...w };
+        let score = 0;
+        if (day.skip) {
+          score = 80;
+          skipsUsed += 1;
+        } else {
+          score = dayScore(weights, day, iso);
+        }
+        const bonusInfo = bonusPointsOnDay(iso, day);
+        const bonus = bonusInfo.pts;
+        const logged = !!state.days[iso];
+        const warmup = isWarmup(iso);
+        if (logged) {
+          if (!warmup) {
+            total += score + bonus;
+            w = inflate(weights, day, iso);
+          }
+          // Warmup: track score for display only; no bank credit, no miss-inflation carry
+        }
+        byDay[iso] = { weights, score, bonus, bonusParts: bonusInfo.parts, logged, day, warmup };
+        if (iso === through) break;
+      }
+      return { weights: byDay[through] ? byDay[through].weights : w, total, skipsLeft: 2 - skipsUsed, byDay };
+    }
+
+    function hasContent(s) {
+      const days = Object.keys(s.days || {}).length;
+      const friends = (s.friends || []).some(f => (f.name || "").trim() || (f.contact || "").trim());
+      return days > 0 || !!(s.fundHolder || "").trim() || friends;
+    }
+    function dayRichness(d) {
+      if (!d) return -1;
+      if (d.skip) return 100;
+      let n = d.rest ? 1 : 0;
+      HABIT_META.forEach(h => { if (d.hits && d.hits[h.id]) n += 1; });
+      const b = dayBonus(d);
+      if (b.stretch) n += 1;
+      n += b.parents + b.sister + b.wife;
+      return n;
+    }
+    function mergeDays(serverDays, localDays) {
+      const out = { ...(serverDays || {}) };
+      Object.keys(localDays || {}).forEach(iso => {
+        const local = localDays[iso];
+        if (!out[iso] || dayRichness(local) >= dayRichness(out[iso])) out[iso] = local;
+      });
+      return out;
+    }
+    function mergeState(server, local) {
+      if (!hasContent(local) && hasContent(server)) return normalizeState(server);
+      return {
+        days: mergeDays(server.days, local.days),
+        fundHolder: (local.fundHolder || "").trim() ? local.fundHolder : (server.fundHolder || ""),
+        friends: (local.friends || []).some(f => (f.name || "").trim() || (f.contact || "").trim())
+          ? normalizeFriends(local.friends)
+          : normalizeFriends(server.friends)
+      };
+    }
+    function isEmail(c) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c || "").trim());
+    }
+    function shareUrl() {
+      return location.origin + location.pathname.replace(/\/+$/, "/") + "?watch=1";
+    }
+    function pingText(score) {
+      const line = score >= 100
+        ? "Ricky earned all his points!!"
+        : "Ricky missed the mark today, send him a word of encouragement!";
+      return line + "\n" + shareUrl();
+    }
+
+    let writeKey = null;
+    if (!WATCH) {
+      writeKey = localStorage.getItem(WRITE_LS);
+      if (!writeKey) {
+        writeKey = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+        localStorage.setItem(WRITE_LS, writeKey);
+      }
+    }
+    let isOwner = !!writeKey;
+    let state = load();
+    let view = inPeriod(todayISO()) ? todayISO() : START;
+    if (view < START) view = START;
+    if (view > addDays(START, DAYS - 1)) view = addDays(START, DAYS - 1);
+    let putTimer = 0;
+    let pollTimer = 0;
+    let booted = false;
+
+    const el = {
+      score: document.getElementById("score"),
+      meta: document.getElementById("meta"),
+      bar: document.getElementById("bar"),
+      notch: document.getElementById("notch"),
+      status: document.getElementById("status"),
+      todayLabel: document.getElementById("todayLabel"),
+      todayPts: document.getElementById("todayPts"),
+      habits: document.getElementById("habits"),
+      bonusList: document.getElementById("bonusList"),
+      rest: document.getElementById("rest"),
+      holiday: document.getElementById("holiday"),
+      skip: document.getElementById("skip"),
+      tokens: document.getElementById("tokens"),
+      grid: document.getElementById("grid"),
+      prev: document.getElementById("prev"),
+      next: document.getElementById("next"),
+      holderBtn: document.getElementById("holderBtn"),
+      mode: document.getElementById("mode"),
+      settingsBtn: document.getElementById("settingsBtn"),
+      pingBtn: document.getElementById("pingBtn"),
+      settings: document.getElementById("settings"),
+      ping: document.getElementById("ping"),
+      fundHolder: document.getElementById("fundHolder"),
+      pingMsg: document.getElementById("pingMsg"),
+      copyPing: document.getElementById("copyPing"),
+      copyStatus: document.getElementById("copyStatus"),
+      mailList: document.getElementById("mailList"),
+      chartSvg: document.getElementById("chartSvg"),
+      chartMeta: document.getElementById("chartMeta")
+    };
+    document.getElementById("notch").style.left = (BANK / MAX * 100) + "%";
+
+    (function initChartCollapse() {
+      const section = document.getElementById("chartSection");
+      const btn = document.getElementById("chartToggle");
+      if (!section || !btn) return;
+      const collapsed = localStorage.getItem(CHART_COLLAPSE) === "1";
+      section.classList.toggle("collapsed", collapsed);
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      btn.addEventListener("click", () => {
+        const next = !section.classList.contains("collapsed");
+        section.classList.toggle("collapsed", next);
+        btn.setAttribute("aria-expanded", next ? "false" : "true");
+        localStorage.setItem(CHART_COLLAPSE, next ? "1" : "0");
+        if (!next) render();
+      });
+    })();
+
+
+
+    function persist() {
+      save(state);
+      if (isOwner) schedulePut();
+    }
+
+    function schedulePut() {
+      if (!isOwner || !writeKey) return;
+      clearTimeout(putTimer);
+      putTimer = setTimeout(putState, 400);
+    }
+
+    async function getState() {
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (!r.ok) throw new Error("get failed");
+      return normalizeState(await r.json());
+    }
+
+    async function putState() {
+      if (!isOwner || !writeKey) return;
+      try {
+        const r = await fetch("/api/state", {
+          method: "PUT",
+          headers: {
+            "content-type": "application/json",
+            "x-board-key": writeKey
+          },
+          body: JSON.stringify(state)
+        });
+        if (r.status === 403) {
+          isOwner = false;
+          applyOwnerUi();
+          try {
+            state = await getState();
+            save(state);
+          } catch (e) {}
+          if (!pollTimer) {
+            pollTimer = setInterval(async () => {
+              try { state = await getState(); render(); } catch (e) {}
+            }, 5000);
+          }
+          render();
+        }
+      } catch (e) {}
+    }
+
+    function applyOwnerUi() {
+      const owner = isOwner;
+      el.rest.hidden = !owner;
+      el.holiday.hidden = !owner;
+      el.skip.hidden = !owner;
+      el.settingsBtn.hidden = false;
+      el.pingBtn.hidden = !owner;
+      if (!owner) {
+        el.ping.classList.remove("open");
+        el.pingBtn.setAttribute("aria-expanded", "false");
+      }
+      el.holderBtn.disabled = !owner;
+      el.mode.hidden = owner;
+      el.mode.textContent = owner ? "" : "Live board · view only · open Settings to enable editing";
+      document.getElementById("claimBox").hidden = owner;
+      document.getElementById("ownerSync").hidden = !owner;
+      if (owner) {
+        document.getElementById("syncOut").value = writeKey || "";
+      }
+      ["fundHolder","friend1name","friend1contact","friend2name","friend2contact","friend3name","friend3contact"].forEach(id => {
+        const n = document.getElementById(id);
+        if (n) n.readOnly = !owner;
+      });
+    }
+
+    function fillSettings() {
+      el.fundHolder.value = state.fundHolder || "";
+      state.friends.forEach((f, i) => {
+        document.getElementById("friend" + (i + 1) + "name").value = f.name || "";
+        document.getElementById("friend" + (i + 1) + "contact").value = f.contact || "";
+      });
+      const syncOut = document.getElementById("syncOut");
+      if (syncOut) syncOut.value = writeKey || "";
+      document.getElementById("claimBox").hidden = isOwner;
+      document.getElementById("ownerSync").hidden = !isOwner;
+    }
+
+    function readSettings() {
+      state.fundHolder = el.fundHolder.value;
+      state.friends = [1, 2, 3].map(i => ({
+        name: document.getElementById("friend" + i + "name").value,
+        contact: document.getElementById("friend" + i + "contact").value
+      }));
+    }
+
+    function renderHolder() {
+      const name = (state.fundHolder || "").trim();
+      if (name) el.holderBtn.innerHTML = "Held by <b>" + name.replace(/[<>&]/g, "") + "</b>";
+      else el.holderBtn.textContent = isOwner ? "Held by — tap to set" : "Held by —";
+    }
+
+    function renderPing() {
+      const today = todayISO();
+      const snap = replay(state, today);
+      const day = state.days[today] || emptyDay(today);
+      const live = dayScore(snap.weights, day, today);
+      const text = pingText(live);
+      el.pingMsg.textContent = text;
+      el.mailList.innerHTML = "";
+      state.friends.forEach(f => {
+        if (!isEmail(f.contact)) return;
+        const a = document.createElement("a");
+        const sub = live >= 100 ? "Ricky earned all his points!!" : "Ricky missed the mark today";
+        a.href = "mailto:" + encodeURIComponent(f.contact.trim()) +
+          "?subject=" + encodeURIComponent(sub) +
+          "&body=" + encodeURIComponent(text);
+        a.textContent = "Email " + ((f.name || "").trim() || f.contact.trim());
+        el.mailList.appendChild(a);
+      });
+    }
+
+
+    function barColor(score, logged) {
+      if (!logged) return "var(--fill)";
+      if (score >= 80) return "var(--go)";
+      if (score >= 50) return "var(--heat)";
+      return "var(--bad)";
+    }
+
+    function renderChart(snap, viewIso, liveScore, liveBonus) {
+      const svg = el.chartSvg;
+      const W = 580, H = 168;
+      const padL = 26, padR = 56, padT = 14, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const today = todayISO();
+      const gap = 2;
+      const barW = plotW / DAYS;
+      let loggedN = 0, sum = 0, total = 0;
+      const pts = [];
+      const totalPts = [];
+      const liveB = liveBonus || 0;
+      for (let i = 0; i < DAYS; i++) {
+        const iso = addDays(START, i);
+        const rec = snap.byDay[iso];
+        let score = rec ? rec.score : 0;
+        let bonus = rec ? (rec.bonus || 0) : 0;
+        let logged = !!(rec && rec.logged);
+        if (iso === viewIso && logged) {
+          score = liveScore;
+          bonus = liveB;
+        }
+        if (iso === today && !logged && (liveScore > 0 || liveB > 0) && viewIso === today) {
+          logged = !!state.days[iso];
+          if (logged) {
+            score = liveScore;
+            bonus = liveB;
+          }
+        }
+        if (logged) {
+          loggedN += 1;
+          sum += score;
+          if (!isWarmup(iso)) total += score + bonus;
+        }
+        pts.push({ iso, score, bonus, logged, total, warmup: isWarmup(iso) });
+        if (logged && !isWarmup(iso)) totalPts.push({ i, total });
+      }
+      // Left axis: daily 0–100. Right axis: period total 0–MAX, with BANK as the target line.
+      const yDaily = (v) => padT + plotH * (1 - v / 100);
+      const yTotal = (v) => padT + plotH * (1 - Math.min(Math.max(v, 0), MAX) / MAX);
+      const y80 = yDaily(80);
+      let bars = "";
+      bars += '<line x1="' + padL + '" y1="' + y80 + '" x2="' + (W - padR) + '" y2="' + y80 + '" stroke="var(--line)" stroke-dasharray="3 3" />';
+      bars += '<text x="' + (padL - 4) + '" y="' + (y80 + 3) + '" fill="var(--mute)" font-size="9" text-anchor="end" font-family="IBM Plex Mono, monospace">80</text>';
+      bars += '<text x="' + (padL - 4) + '" y="' + (padT + 8) + '" fill="var(--mute)" font-size="9" text-anchor="end" font-family="IBM Plex Mono, monospace">100</text>';
+      bars += '<text x="' + (padL - 4) + '" y="' + (padT + plotH) + '" fill="var(--mute)" font-size="9" text-anchor="end" font-family="IBM Plex Mono, monospace">0</text>';
+      // Right axis scale + horizontal target line at monthly bank goal (2240)
+      const bankY = yTotal(BANK);
+      bars += '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#3d362c" stroke-width="1" />';
+      bars += '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR + 5) + '" y2="' + padT + '" stroke="#b6a890" stroke-width="1" />';
+      bars += '<line x1="' + (W - padR) + '" y1="' + bankY.toFixed(2) + '" x2="' + (W - padR + 5) + '" y2="' + bankY.toFixed(2) + '" stroke="#c5d15c" stroke-width="1.5" />';
+      bars += '<line x1="' + (W - padR) + '" y1="' + (padT + plotH) + '" x2="' + (W - padR + 5) + '" y2="' + (padT + plotH) + '" stroke="#b6a890" stroke-width="1" />';
+      bars += '<text x="' + (W - padR + 7) + '" y="' + (padT + 9) + '" fill="#b6a890" font-size="9" text-anchor="start" font-family="IBM Plex Mono, monospace">' + MAX + '</text>';
+      bars += '<text x="' + (W - padR + 7) + '" y="' + (bankY + 3.5) + '" fill="#c5d15c" font-size="10" font-weight="600" text-anchor="start" font-family="IBM Plex Mono, monospace">' + BANK + '</text>';
+      bars += '<text x="' + (W - padR + 7) + '" y="' + (padT + plotH) + '" fill="#b6a890" font-size="9" text-anchor="start" font-family="IBM Plex Mono, monospace">0</text>';
+      bars += '<line x1="' + padL + '" y1="' + bankY.toFixed(2) + '" x2="' + (W - padR) + '" y2="' + bankY.toFixed(2) + '" stroke="#c5d15c" stroke-opacity="0.85" stroke-dasharray="5 4" stroke-width="1.5" />';
+      pts.forEach((p, i) => {
+        const x = padL + i * barW + gap / 2;
+        const h = p.logged ? Math.max(2, (p.score / 100) * plotH) : 2;
+        const y = padT + plotH - h;
+        const selected = p.iso === viewIso;
+        const stroke = selected ? "var(--ink)" : "transparent";
+        const sw = selected ? 1.5 : 0;
+        const op = isWarmup(p.iso) ? "0.45" : "1";
+        bars += '<rect data-iso="' + p.iso + '" class="chart-bar" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + (barW - gap).toFixed(2) + '" height="' + h.toFixed(2) + '" fill="' + barColor(p.score, p.logged) + '" fill-opacity="' + op + '" stroke="' + stroke + '" stroke-width="' + sw + '" style="cursor:pointer" />';
+        if (i % 7 === 0 || i === DAYS - 1) {
+          const label = String(parseInt(p.iso.slice(8), 10));
+          bars += '<text x="' + (x + (barW - gap) / 2).toFixed(2) + '" y="' + (H - 8) + '" fill="var(--mute)" font-size="9" text-anchor="middle" font-family="IBM Plex Mono, monospace">' + label + '</text>';
+        }
+      });
+      if (totalPts.length) {
+        let d = "";
+        let lastX = 0, lastY = 0, lastTotal = 0;
+        totalPts.forEach((c, idx) => {
+          const x = padL + c.i * barW + barW / 2;
+          const y = yTotal(c.total);
+          d += (idx ? " L " : "M ") + x.toFixed(2) + " " + y.toFixed(2);
+          lastX = x; lastY = y; lastTotal = c.total;
+        });
+        bars += '<path d="' + d + '" fill="none" stroke="#f3ead8" stroke-width="1.75" opacity="0.95" />';
+        // Small white label for running total near the end of the total line
+        const label = String(lastTotal);
+        const lx = Math.min(lastX + 6, W - padR - 28);
+        const ly = Math.max(padT + 11, Math.min(lastY - 6, padT + plotH - 4));
+        bars += '<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" fill="#f3ead8" font-size="11" font-weight="600" text-anchor="start" font-family="IBM Plex Mono, monospace">' + label + '</text>';
+      }
+      svg.innerHTML = bars;
+      svg.querySelectorAll(".chart-bar").forEach(node => {
+        node.addEventListener("click", () => {
+          view = node.getAttribute("data-iso");
+          render();
+        });
+      });
+      const avg = loggedN ? Math.round(sum / loggedN) : 0;
+      let bonusSum = 0;
+      pts.forEach(p => { if (p.logged && !p.warmup) bonusSum += (p.bonus || 0); });
+      el.chartMeta.textContent = loggedN
+        ? ("avg " + avg + " · " + loggedN + " logged · total " + total + (bonusSum ? (" · +" + bonusSum + " bonus") : ""))
+        : "no days logged yet";
+    }
+
+
+    function renderBonuses(day, liveBonusInfo) {
+      const list = el.bonusList;
+      if (!list) return;
+      list.innerHTML = "";
+      const b = dayBonus(day);
+      const stretchOn = !!b.stretch;
+      const stretchPays = stretchOn && !day.skip;
+      const stretchBtn = document.createElement(isOwner ? "button" : "div");
+      if (isOwner) stretchBtn.type = "button";
+      stretchBtn.className = "bonus-toggle" + (stretchOn ? " on" : "") + (isOwner ? "" : " static");
+      if (isOwner) {
+        stretchBtn.setAttribute("aria-pressed", stretchOn ? "true" : "false");
+      }
+      const stretchPtsLabel = stretchPays ? "+5" : (stretchOn && day.skip ? "+0 skip" : "+5");
+      stretchBtn.innerHTML = '<span class="box"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.2 L4.6 9 L10 3" fill="none" stroke="#16130f" stroke-width="2"/></svg></span><span class="name">Morning back stretch<span class="hint">bonus · daily · resets each day</span></span><span class="pts">' + stretchPtsLabel + '</span>';
+      if (isOwner) {
+        stretchBtn.addEventListener("click", () => {
+          const d = ensureDay(view);
+          d.bonus.stretch = !dayBonus(d).stretch;
+          persist();
+          render();
+        });
+      }
+      list.appendChild(stretchBtn);
+
+      const counters = [
+        {
+          key: "parents",
+          label: "Call parents",
+          hint: "bonus · weekly · bank +15 at 2",
+          min: 2,
+          points: 15,
+          period: "week"
+        },
+        {
+          key: "sister",
+          label: "Call sister",
+          hint: "bonus · weekly · bank +10 at 1",
+          min: 1,
+          points: 10,
+          period: "week"
+        },
+        {
+          key: "wife",
+          label: "Meaningful thing for wife",
+          hint: "bonus · monthly · bank +25 at 1 · outside ordinary",
+          min: 1,
+          points: 25,
+          period: "month"
+        }
+      ];
+
+      counters.forEach(cfg => {
+        const periodCount = bonusCountInPeriod(view, cfg.key, cfg.period);
+        const todayCount = b[cfg.key];
+        const unlocked = periodCount >= cfg.min;
+        const unlockIso = bonusUnlockIso(view, cfg.key, cfg.min, cfg.period);
+        const unlockedToday = unlockIso === view;
+        const row = document.createElement("div");
+        row.className = "bonus" + (unlocked ? " banked" : "");
+        const progress = cfg.label.split(" ").pop();
+        // Prefer short progress label: Parents / Sister / Wife
+        const short = cfg.key === "parents" ? "Parents" : (cfg.key === "sister" ? "Sister" : "Wife");
+        const status = unlocked
+          ? (unlockedToday ? ("banked +" + cfg.points + " today") : ("banked +" + cfg.points))
+          : ("need " + Math.max(0, cfg.min - periodCount) + " more");
+        const left = document.createElement("div");
+        left.innerHTML = '<span class="name">' + cfg.label + '<span class="hint">' + cfg.hint + ' · ' + status + '</span></span>';
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "0.65rem";
+        const pts = document.createElement("span");
+        pts.className = "pts";
+        pts.textContent = short + " " + periodCount + "/" + cfg.min;
+        right.appendChild(pts);
+        const counter = document.createElement("div");
+        counter.className = "bonus-counter";
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "Decrease " + cfg.label);
+        minus.disabled = !isOwner || todayCount <= 0;
+        const countEl = document.createElement("span");
+        countEl.className = "count";
+        countEl.textContent = String(todayCount);
+        countEl.title = "Logged today";
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Increase " + cfg.label);
+        plus.disabled = !isOwner;
+        if (isOwner) {
+          minus.addEventListener("click", () => {
+            const d = ensureDay(view);
+            const cur = dayBonus(d)[cfg.key];
+            if (cur <= 0) return;
+            d.bonus[cfg.key] = cur - 1;
+            persist();
+            render();
+          });
+          plus.addEventListener("click", () => {
+            const d = ensureDay(view);
+            const cur = dayBonus(d)[cfg.key];
+            d.bonus[cfg.key] = Math.min(30, cur + 1);
+            persist();
+            render();
+          });
+        }
+        counter.appendChild(minus);
+        counter.appendChild(countEl);
+        counter.appendChild(plus);
+        right.appendChild(counter);
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function render() {
+      const snap = replay(state, addDays(START, DAYS - 1));
+      const viewSnap = replay(state, view);
+      const day = state.days[view] || emptyDay(view);
+      const w = viewSnap.weights;
+      const live = dayScore(w, day, view);
+      const liveBonusInfo = bonusPointsOnDay(view, day);
+      const liveBonus = liveBonusInfo.pts;
+      // Period total = all other logged days + live core+bonus for the day being viewed.
+      const viewLogged = !!state.days[view];
+      const viewRec = viewLogged && viewSnap.byDay[view] ? viewSnap.byDay[view] : null;
+      const viewStored = viewRec ? (viewRec.score + (viewRec.bonus || 0)) : 0;
+      const projected = isWarmup(view)
+        ? snap.total
+        : (snap.total - viewStored + live + liveBonus);
+
+      const bonusBanked = periodBonusTotal(addDays(START, DAYS - 1));
+      // Adjust live view into bonusBanked display without double-counting view day
+      let bonusShown = bonusBanked;
+      if (!isWarmup(view) && viewLogged) {
+        const storedB = viewRec ? (viewRec.bonus || 0) : 0;
+        bonusShown = bonusBanked - storedB + liveBonus;
+      } else if (!isWarmup(view) && !viewLogged && liveBonus) {
+        bonusShown = bonusBanked + liveBonus;
+      }
+
+      el.score.innerHTML = projected + ' <span>/ ' + BANK + '</span>';
+      const daysLeft = Math.max(0, [...Array(DAYS)].map((_, i) => addDays(START, i)).filter(d => d >= todayISO() && !isWarmup(d)).length);
+      el.meta.innerHTML = daysLeft + " days left<br>2800 max" + (bonusShown ? ("<br>+" + bonusShown + " bonus") : "");
+      el.bar.style.width = Math.min(100, projected / MAX * 100) + "%";
+      const need = BANK - projected;
+      const st = el.status;
+      st.className = "status";
+      if (projected >= BANK) {
+        st.textContent = "Slice is banked if you hold this." + (bonusShown ? (" Incl. +" + bonusShown + " bonus.") : "");
+        st.classList.add("ok");
+      } else if (need > daysLeft * 100) {
+        st.textContent = "Behind. Max remaining cannot hit the bank line.";
+        st.classList.add("hot");
+      } else {
+        st.textContent = need + " more to bank the slice · " + Math.ceil(need / Math.max(daysLeft, 1)) + "/day from here.";
+      }
+
+      renderHolder();
+      renderChart(snap, view, live, liveBonus);
+
+      const isToday = view === todayISO();
+      el.todayLabel.textContent = (isToday ? "Today · " : "") + fmt(view, { weekday: "long", month: "short", day: "numeric" }) + (isWarmup(view) ? " · warmup" : "");
+      let ptsLabel = live + " / 100";
+      if (liveBonus) {
+        const labels = liveBonusInfo.parts.map(p => p.label + " +" + p.pts).join(", ");
+        ptsLabel += " · +" + liveBonus + " bonus (" + labels + ")";
+      }
+      if (isWarmup(view)) ptsLabel += " (practice)";
+      el.todayPts.textContent = ptsLabel;
+
+      el.habits.innerHTML = "";
+      const habitsToday = habitsFor(view, day);
+      const baseToday = baseFor(view, day);
+      habitsToday.forEach(h => {
+        const on = day.skip || (h.id === "exercise" ? exerciseHit(day, view) : !!day.hits[h.id]);
+        const b = document.createElement(isOwner ? "button" : "div");
+        if (isOwner) b.type = "button";
+        b.className = "habit" + (on ? " on" : "") + (isOwner ? "" : " static");
+        if (isOwner) {
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.disabled = day.skip || (h.id === "exercise" && day.rest);
+        }
+        const hot = (w[h.id] || 0) > baseToday[h.id];
+        b.innerHTML = '<span class="box"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.2 L4.6 9 L10 3" fill="none" stroke="#16130f" stroke-width="2"/></svg></span><span class="name">' + h.name + '<span class="hint">' + h.hint + '</span></span><span class="wt' + (hot ? " heat" : "") + '">' + (w[h.id] || 0) + '</span>';
+        if (isOwner) {
+          b.addEventListener("click", () => {
+            if (!state.days[view]) state.days[view] = emptyDay(view);
+            state.days[view].hits[h.id] = !state.days[view].hits[h.id];
+            persist();
+            render();
+          });
+        }
+        el.habits.appendChild(b);
+      });
+
+      renderBonuses(day, liveBonusInfo);
+
+      const restsUsed = restCountInWeek(view, view) + (day.rest ? 1 : 0);
+      const workouts = workoutCountInWeek(view);
+      const needWorkouts = restsUsed > 0 ? restsUsed + 1 : 2;
+      const restPays = restsUsed > 0 && workouts >= needWorkouts;
+      el.rest.setAttribute("aria-pressed", day.rest ? "true" : "false");
+      el.rest.textContent = restsUsed === 0
+        ? "Rest day (0/2 this week)"
+        : ("Rest day (" + Math.min(restsUsed, 2) + "/2 · " + workouts + "/" + needWorkouts + " workouts" + (restPays ? " · pays" : " · no credit yet") + ")");
+      el.rest.disabled = !isOwner || (!day.rest && restCountInWeek(view, view) >= 2);
+      const holidayOn = !!day.holiday || isWeekend(view);
+      el.holiday.setAttribute("aria-pressed", holidayOn ? "true" : "false");
+      el.holiday.textContent = isWeekend(view) ? "Holiday / vacation (weekend)" : "Holiday / vacation";
+      el.holiday.disabled = !isOwner || isWeekend(view) || day.skip;
+      el.skip.setAttribute("aria-pressed", day.skip ? "true" : "false");
+      el.tokens.innerHTML = "Skip tokens left: <b>" + snap.skipsLeft + "</b> of 2";
+
+      el.prev.disabled = view <= START;
+      el.next.disabled = view >= addDays(START, DAYS - 1);
+
+      el.grid.innerHTML = "";
+      for (let i = 0; i < DAYS; i++) {
+        const iso = addDays(START, i);
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.textContent = String(parseInt(iso.slice(8), 10));
+        const rec = snap.byDay[iso];
+        if (iso > todayISO()) cell.classList.add("future");
+        else if (isWarmup(iso)) {
+          cell.classList.add("warmup");
+          if (rec && rec.logged) {
+            if (rec.score >= 80) cell.classList.add("hit");
+            else if (rec.score >= 50) cell.classList.add("mid");
+            else cell.classList.add("miss");
+          }
+        } else if (rec && rec.day.skip) cell.classList.add("skip");
+        else if (rec && rec.logged) {
+          if (rec.score >= 80) cell.classList.add("hit");
+          else if (rec.score >= 50) cell.classList.add("mid");
+          else cell.classList.add("miss");
+        }
+        if (iso === todayISO()) cell.classList.add("today");
+        if (iso === view) cell.style.outline = "2px solid var(--ink)";
+        cell.addEventListener("click", () => { if (iso <= addDays(START, DAYS - 1)) { view = iso; render(); } });
+        el.grid.appendChild(cell);
+      }
+
+      if (el.ping.classList.contains("open")) renderPing();
+    }
+
+    function weekIndex(iso) {
+      const a = new Date(START + "T12:00:00");
+      const b = new Date(iso + "T12:00:00");
+      return Math.floor(Math.round((b - a) / 86400000) / 7);
+    }
+    function weekIsos(iso) {
+      const w = weekIndex(iso);
+      const out = [];
+      for (let i = 0; i < DAYS; i++) {
+        const d = addDays(START, i);
+        if (weekIndex(d) === w) out.push(d);
+      }
+      return out;
+    }
+    function isWorkoutDay(day) {
+      if (!day || day.skip || day.rest) return false;
+      return !!(day.hits && day.hits.exercise);
+    }
+    function workoutCountInWeek(iso) {
+      let n = 0;
+      weekIsos(iso).forEach(d => {
+        if (isWorkoutDay(state.days[d])) n++;
+      });
+      return n;
+    }
+    /** Rest exercise credit: workouts in week must be >= rests + 1 (1 rest → 2 workouts, 2 rests → 3). */
+    function restPaysInWeek(iso) {
+      const rests = restCountInWeek(iso);
+      if (rests === 0) return false;
+      return workoutCountInWeek(iso) >= rests + 1;
+    }
+    function exerciseHit(day, iso) {
+      if (day.rest) return restPaysInWeek(iso);
+      return !!(day.hits && day.hits.exercise);
+    }
+    function restCountInWeek(iso, exclude) {
+      let n = 0;
+      const w = weekIndex(iso);
+      for (let i = 0; i < DAYS; i++) {
+        const d = addDays(START, i);
+        if (weekIndex(d) !== w || d === exclude) continue;
+        if (state.days[d] && state.days[d].rest) n++;
+      }
+      return n;
+    }
+    el.rest.addEventListener("click", () => {
+      if (!isOwner) return;
+      if (!state.days[view]) state.days[view] = emptyDay(view);
+      const d = state.days[view];
+      if (!d.rest && restCountInWeek(view, view) >= 2) return;
+      d.rest = !d.rest;
+      if (d.rest) d.skip = false;
+      persist(); render();
+    });
+    el.skip.addEventListener("click", () => {
+      if (!isOwner) return;
+      if (!state.days[view]) state.days[view] = emptyDay(view);
+      const d = state.days[view];
+      if (!d.skip) {
+        const used = Object.values(state.days).filter(x => x.skip).length;
+        if (used >= 2) return;
+      }
+      d.skip = !d.skip;
+      if (d.skip) d.rest = false;
+      persist(); render();
+    });
+
+    el.holiday.addEventListener("click", () => {
+      if (!isOwner || isWeekend(view)) return;
+      if (!state.days[view]) state.days[view] = emptyDay(view);
+      const d = state.days[view];
+      if (d.skip) return;
+      d.holiday = !d.holiday;
+      persist();
+      render();
+    });
+
+    el.prev.addEventListener("click", () => { view = addDays(view, -1); render(); });
+    el.next.addEventListener("click", () => { view = addDays(view, 1); render(); });
+    el.holderBtn.addEventListener("click", () => {
+      if (!isOwner) return;
+      el.settings.classList.add("open");
+      el.settingsBtn.setAttribute("aria-expanded", "true");
+      el.fundHolder.focus();
+    });
+    el.settingsBtn.addEventListener("click", () => {
+      const open = !el.settings.classList.contains("open");
+      el.settings.classList.toggle("open", open);
+      el.settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) fillSettings();
+    });
+    el.pingBtn.addEventListener("click", () => {
+      const open = !el.ping.classList.contains("open");
+      el.ping.classList.toggle("open", open);
+      el.pingBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) renderPing();
+    });
+    ["fundHolder","friend1name","friend1contact","friend2name","friend2contact","friend3name","friend3contact"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (!isOwner) return;
+        readSettings();
+        persist();
+        renderHolder();
+      });
+    });
+    el.copyPing.addEventListener("click", async () => {
+      const text = el.pingMsg.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        el.copyStatus.textContent = "Copied.";
+      } catch {
+        el.copyStatus.textContent = "Copy failed — select the text above.";
+      }
+    });
+    document.getElementById("copySync").addEventListener("click", async () => {
+      const v = document.getElementById("syncOut").value;
+      const st = document.getElementById("syncCopyStatus");
+      try {
+        await navigator.clipboard.writeText(v);
+        st.textContent = "Sync code copied.";
+      } catch {
+        st.textContent = "Copy failed — select the code and copy it.";
+      }
+    });
+    document.getElementById("claimBtn").addEventListener("click", async () => {
+      const st = document.getElementById("claimStatus");
+      const raw = (document.getElementById("syncIn").value || "").trim();
+      if (!raw) {
+        st.textContent = "Paste the sync code from your other device first.";
+        return;
+      }
+      writeKey = raw;
+      localStorage.setItem(WRITE_LS, writeKey);
+      isOwner = true;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
+      applyOwnerUi();
+      try {
+        await putState();
+        if (!isOwner) {
+          st.textContent = "That code did not match. Ask Zippy to reset ownership, then tap once on your main phone.";
+          return;
+        }
+        st.textContent = "Editing enabled on this device.";
+        render();
+      } catch (e) {
+        st.textContent = "Could not enable editing. Try again.";
+      }
+    });
+
+    async function boot() {
+      let server = normalizeState({});
+      try { server = await getState(); } catch (e) {}
+      if (isOwner) {
+        state = mergeState(server, load());
+        save(state);
+        fillSettings();
+        schedulePut();
+      } else {
+        state = hasContent(server) ? server : load();
+        pollTimer = setInterval(async () => {
+          try {
+            state = await getState();
+            render();
+          } catch (e) {}
+        }, 5000);
+      }
+      applyOwnerUi();
+      render();
+      booted = true;
+    }
+    applyOwnerUi();
+    render();
+    boot();
+  </script>
+</body>
+</html>

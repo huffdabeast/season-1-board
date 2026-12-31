@@ -1,0 +1,14 @@
+{
+  "name": "season-1",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-08-30",
+  "account_id": "e8996e09c9429e1d0660ebbc0c9317f5",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    { "binding": "BOARD", "id": "7f12a16b64ea4ad9a9ae26414cdbeacd" }
+  ]
+}
